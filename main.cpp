@@ -1,18 +1,34 @@
+#include <windows.h>
 #include <cstdio>
 #include <cstdlib>
+#include <cassert>
+
+#include "TextureConverter.h"
+
+// コマンドライン引数
+enum Argument {
+	kApplicationPath, // アプリケーションのパス
+	kFilePath,        // 渡されたファイルのパス
+
+	NumArgment
+};
 
 int main(int argc, char*argv[]) {
 
-	// argcの数だけ繰り返す
-	for (int i = 0; i < argc; i++) {
-		// 文字列argvのi番を表示
-		printf(argv[i]);
-		// 改行
-		printf("\n");
-	}
+	assert(argc >= NumArgment);
 
+	// Com ライブラリの初期化
+	HRESULT hr = CoInitializeEx(NULL, COINIT_MULTITHREADED);
+	assert(SUCCEEDED(hr));
 
-	printf("Hello,World!\n");
+	// テクスチャコンバータ
+	TextureConverter converter;
+
+	// テクスチャ変数
+	converter.ConvertTextureWICToDDS(argv[kFilePath]);
+
+	// COM ライブラリの終了
+	CoUninitialize();
 
 	system("pause");
 	return 0;
